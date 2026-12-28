@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: roti-ledger
+  datasource:
+    # Locally: the Postgres on this machine. On Neon/Render: set DB_URL, DB_USERNAME, DB_PASSWORD.
+    # Neon example: jdbc:postgresql://ep-xxx.ap-southeast-1.aws.neon.tech/roti?sslmode=require
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/roti}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # Free databases allow few connections and sleep when idle; keep the pool tiny.
+      maximum-pool-size: 3
+      minimum-idle: 0
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
