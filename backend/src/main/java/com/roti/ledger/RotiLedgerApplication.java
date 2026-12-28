@@ -18,11 +18,24 @@ public class RotiLedgerApplication {
     /**
      * Neon and Render give the database as one link: postgresql://user:pass@host/db?sslmode=require.
      * Spring wants a jdbc: URL plus separate username and password, so split it here.
+     * Also accepts what Neon's copy button sometimes gives: psql 'postgresql://...'.
      * If DATABASE_URL is not set, application.yml's DB_URL / DB_USERNAME / DB_PASSWORD are used.
+     * Only the host is printed, never the password.
      */
-    static void useDatabaseUrl(String url) {
-        if (url == null || !(url.startsWith("postgres://") || url.startsWith("postgresql://"))) {
+    static void useDatabaseUrl(String raw) {
+        if (raw == null || raw.isBlank()) {
+            System.out.println("[roti] DATABASE_URL is not set; using DB_URL or the local database");
             return;
+        }
+        String url = clean(raw);
+        if (url.startsWith("jdbc:postgresql://")) {
+            System.setProperty("spring.datasource.url", url);
+            System.out.println("[roti] Using jdbc DATABASE_URL");
+            return;
+        }
+        if (!(url.startsWith("postgres://") || url.startsWith("postgresql://"))) {
+            throw new IllegalStateException(
+                    "DATABASE_URL must start with postgresql:// (copy the connection string from Neon)");
         }
         URI uri = URI.create(url);
         String query = uri.getRawQuery() == null ? "sslmode=require" : uri.getRawQuery();
@@ -37,6 +50,22 @@ public class RotiLedgerApplication {
                 System.setProperty("spring.datasource.password", decode(parts[1]));
             }
         }
+        System.out.println("[roti] Using database host " + uri.getHost() + " from DATABASE_URL");
+    }
+
+    /** Removes a leading "psql", spaces and surrounding quotes. */
+    static String clean(String raw) {
+        String s = raw.trim();
+        if (s.startsWith("psql")) {
+            s = s.substring(4).trim();
+        }
+        while (!s.isEmpty() && (s.charAt(0) == '\'' || s.charAt(0) == '"')) {
+            s = s.substring(1);
+        }
+        while (!s.isEmpty() && (s.endsWith("'") || s.endsWith("\""))) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s.trim();
     }
 
     private static String decode(String s) {

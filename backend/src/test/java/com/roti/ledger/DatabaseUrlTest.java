@@ -33,6 +33,21 @@ class DatabaseUrlTest {
     }
 
     @Test
+    void neonPsqlSnippetWithQuotesIsAccepted() {
+        RotiLedgerApplication.useDatabaseUrl(
+                "psql 'postgresql://u:p@ep-x.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require'");
+        assertEquals("jdbc:postgresql://ep-x.ap-southeast-1.aws.neon.tech:5432/neondb?sslmode=require&channel_binding=require",
+                System.getProperty("spring.datasource.url"));
+        assertEquals("u", System.getProperty("spring.datasource.username"));
+    }
+
+    @Test
+    void wrongValueStopsWithAClearMessage() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> RotiLedgerApplication.useDatabaseUrl("my-database-password"));
+    }
+
+    @Test
     void noLinkChangesNothing() {
         RotiLedgerApplication.useDatabaseUrl(null);
         assertNull(System.getProperty("spring.datasource.url"));
