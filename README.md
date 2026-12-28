@@ -24,17 +24,20 @@ Needs: Java 21, Maven, Node, and Postgres with an empty database called `roti`.
 
 Tests (use the database `roti_test`): `cd backend && mvn test`
 
-## Deploy (free)
+## Deploy (free): Neon database + Render web service
 
-1. Create a free Postgres on **Neon** and copy its connection details.
-2. Create a **Web Service** on **Render** from this folder using the `Dockerfile`.
-3. Set these environment variables on Render:
-   - `DB_URL` = `jdbc:postgresql://<neon-host>/<db>?sslmode=require`
-   - `DB_USERNAME`, `DB_PASSWORD` from Neon
-4. Health check path: `/health`. Tables are created automatically on first start (Flyway).
+1. **Neon** (https://neon.tech): create a project in region **Singapore**, database name `roti`.
+   Copy the connection string. It looks like
+   `postgresql://user:password@ep-xxxx.ap-southeast-1.aws.neon.tech/roti?sslmode=require`.
+2. **Render** (https://render.com): **New → Blueprint**, connect GitHub, pick this repo.
+   Render reads `render.yaml` (Docker, free plan, Singapore, branch `development`, health check `/health`).
+3. Render asks for two values:
+   - `DATABASE_URL`: the Neon connection string from step 1
+   - `APP_PASSWORD`: a password you choose. The browser will ask for it (username `owner`).
+4. Click **Apply**. The first build takes about 5 to 10 minutes. Tables are created on first start (Flyway).
 
-> There is no login, so anyone who has the link can see and change the data. Keep the link private.
-> If you want to share it, add a simple password first.
+Without `APP_PASSWORD` the site has no login, so anyone with the link can see and change the data.
+Free Render services sleep after 15 minutes idle; the first visit after that takes about a minute.
 
 ## API
 

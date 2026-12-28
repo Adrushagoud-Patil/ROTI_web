@@ -1,0 +1,17 @@
+# Render Blueprint: New > Blueprint > pick this repo. Render asks for the two secret values below.
+services:
+  - type: web
+    name: roti-ledger
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: development
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL      # paste the Neon connection string (postgresql://...)
+        sync: false
+      - key: APP_PASSWORD      # the owner password the browser will ask for
+        sync: false
+      - key: APP_USERNAME
+        value: owner
